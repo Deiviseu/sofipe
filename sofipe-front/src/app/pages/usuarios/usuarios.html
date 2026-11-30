@@ -1,0 +1,116 @@
+<div class="page">
+  <header class="head">
+    <div>
+      <h1>Usuários</h1>
+      <p class="muted">Quem tem acesso ao sistema. Hoje só o perfil ADMIN consegue entrar.</p>
+    </div>
+    @if (mode().kind === 'closed') {
+      <button type="button" class="btn btn-primary" (click)="openNew()">+ Novo usuário</button>
+    }
+  </header>
+
+  @if (error()) {
+    <div class="alert" role="alert">{{ error() }}</div>
+  }
+  @if (info()) {
+    <div class="info" role="status">{{ info() }}</div>
+  }
+
+  @if (mode().kind !== 'closed') {
+    <form class="panel user-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <h2>{{ mode().kind === 'edit' ? 'Editar usuário' : 'Novo usuário' }}</h2>
+      <div class="grid">
+        <label class="field">
+          Nome
+          <input type="text" formControlName="name" autocomplete="off" />
+          @if (invalid('name')) {
+            <span class="hint-error">Informe o nome.</span>
+          }
+        </label>
+        <label class="field">
+          E-mail
+          <input type="email" formControlName="email" autocomplete="off" />
+          @if (invalid('email')) {
+            <span class="hint-error">Informe um e-mail válido.</span>
+          }
+        </label>
+        @if (mode().kind === 'new') {
+          <label class="field">
+            Senha
+            <input type="password" formControlName="password" autocomplete="new-password" />
+            @if (invalid('password')) {
+              <span class="hint-error">Mínimo de 6 caracteres.</span>
+            }
+          </label>
+        }
+        <label class="field">
+          Perfil
+          <select formControlName="profile">
+            @for (p of profiles; track p) {
+              <option [value]="p">{{ p }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-outline" (click)="close()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ saving() ? 'Salvando…' : 'Salvar' }}
+        </button>
+      </div>
+    </form>
+  }
+
+  <div class="table-box">
+    <table>
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>E-mail</th>
+          <th>Perfil</th>
+          <th class="right">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr><td colspan="4" class="empty">Carregando…</td></tr>
+        } @else {
+          @for (u of list(); track u.email) {
+            <tr>
+              <td>
+                {{ u.name }}
+                @if (isMe(u)) {
+                  <span class="you">você</span>
+                }
+              </td>
+              <td class="dim">{{ u.email }}</td>
+              <td><span class="badge NONE">{{ u.profile }}</span></td>
+              <td class="right">
+                @if (confirmDelete() === idOf(u)) {
+                  <span class="confirm">
+                    Excluir {{ u.name }}?
+                    <button type="button" class="btn btn-outline small" (click)="confirmDelete.set(null)">Não</button>
+                    <button type="button" class="btn btn-danger small" (click)="remove(u)">Excluir</button>
+                  </span>
+                } @else {
+                  <button type="button" class="btn btn-outline small" (click)="openEdit(u)">Editar</button>
+                  <button
+                    type="button"
+                    class="btn btn-outline small"
+                    (click)="confirmDelete.set(idOf(u) ?? null)"
+                    [disabled]="isMe(u) || idOf(u) == null"
+                    [title]="isMe(u) ? 'Você não pode excluir o próprio usuário' : 'Excluir'"
+                  >
+                    Excluir
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4" class="empty">Nenhum usuário cadastrado.</td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

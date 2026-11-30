@@ -69,3 +69,27 @@ export interface StoredAnalysis extends IaAnalysis {
   interest: string;
   analyzedAt: string;
 }
+
+/** Perfis aceitos pela API. Hoje só ADMIN consegue fazer login. */
+export const PROFILES = ['ADMIN', 'USER'] as const;
+
+export interface UserRequest {
+  name: string;
+  email: string;
+  password: string;
+  profile: string;
+}
+
+export type UserUpdateRequest = Omit<UserRequest, 'password'>;
+
+/** Formato da listagem; o id pode vir como idUser, userId ou id dependendo da versão da API. */
+export interface User {
+  idUser?: number;
+  userId?: number;
+  id?: number;
+  name: string;
+  email: string;
+  profile: string;
+  isActive?: boolean;
+  createdAt?: string;
+}

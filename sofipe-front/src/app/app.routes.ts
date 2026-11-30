@@ -18,13 +18,32 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.DashboardPage),
       },
       {
+        path: 'empresas',
+        pathMatch: 'full',
+        loadComponent: () => import('./pages/empresas/empresas').then((m) => m.EmpresasPage),
+      },
+      {
         path: 'empresas/nova',
+        loadComponent: () =>
+          import('./pages/empresa-form/empresa-form').then((m) => m.EmpresaFormPage),
+      },
+      {
+        path: 'empresas/:id/editar',
         loadComponent: () =>
           import('./pages/empresa-form/empresa-form').then((m) => m.EmpresaFormPage),
       },
       {
         path: 'empresas/:id/analise',
         loadComponent: () => import('./pages/analise/analise').then((m) => m.AnalisePage),
+      },
+      {
+        path: 'qualificacao',
+        loadComponent: () =>
+          import('./pages/qualificacao/qualificacao').then((m) => m.QualificacaoPage),
+      },
+      {
+        path: 'usuarios',
+        loadComponent: () => import('./pages/usuarios/usuarios').then((m) => m.UsuariosPage),
       },
     ],
   },

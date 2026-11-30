@@ -1,13 +1,22 @@
 <form class="page" [formGroup]="form" (ngSubmit)="save()" novalidate>
   <header>
-    <h1>Nova empresa</h1>
-    <p class="muted">
-      Digite o CNPJ para preencher os dados automaticamente, depois revise e envie para análise.
-    </p>
+    @if (isEdit()) {
+      <a routerLink="/empresas" class="back">← Voltar para empresas</a>
+      <h1>Editar empresa</h1>
+      <p class="muted">Corrija os dados cadastrais e salve.</p>
+    } @else {
+      <h1>Nova empresa</h1>
+      <p class="muted">
+        Digite o CNPJ para preencher os dados automaticamente, depois revise e envie para análise.
+      </p>
+    }
   </header>
 
   @if (error()) {
     <div class="alert" role="alert">{{ error() }}</div>
+  }
+  @if (loadingCompany()) {
+    <p class="muted">Carregando dados da empresa…</p>
   }
   @if (info()) {
     <div class="info" role="status">{{ info() }}</div>
@@ -57,6 +66,7 @@
       }
     </div>
 
+    @if (!isEdit()) {
     <h2>Interesse do cliente</h2>
     <label class="field">
       O que a empresa busca (vai para o agente de IA)
@@ -69,12 +79,13 @@
         <span class="hint-error">Descreva o interesse para a IA conseguir qualificar.</span>
       }
     </label>
+    }
   </section>
 
   <div class="actions">
-    <a routerLink="/painel" class="btn btn-outline">Cancelar</a>
-    <button type="submit" class="btn btn-primary" [disabled]="saving()">
-      {{ saving() ? 'Salvando…' : 'Salvar e qualificar com IA' }}
+    <a [routerLink]="isEdit() ? '/empresas' : '/painel'" class="btn btn-outline">Cancelar</a>
+    <button type="submit" class="btn btn-primary" [disabled]="saving() || loadingCompany()">
+      {{ saving() ? 'Salvando…' : isEdit() ? 'Salvar alterações' : 'Salvar e qualificar com IA' }}
     </button>
   </div>
 </form>

@@ -4,10 +4,11 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { apiErrorMessage } from '../../core/interceptors/auth.interceptor';
 import { environment } from '../../../environments/environment';
+import { ThemeToggle } from '../../layout/theme-toggle/theme-toggle';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, ThemeToggle],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })

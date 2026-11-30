@@ -115,7 +115,16 @@ form {
   margin: 0;
   padding: 10px 14px;
   border-radius: var(--radius);
-  background: rgba(0, 99, 138, 0.2);
+  background: var(--info-bg);
   border: 1px solid var(--blue);
   font-size: 13px;
+}
+
+.form-side {
+  position: relative;
+}
+.theme-corner {
+  position: absolute;
+  top: 20px;
+  right: 20px;
 }

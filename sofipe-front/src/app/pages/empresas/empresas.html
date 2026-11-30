@@ -1,0 +1,69 @@
+<div class="page">
+  <header class="head">
+    <div>
+      <h1>Empresas</h1>
+      <p class="muted">Todas as empresas cadastradas. Edite os dados ou envie para a qualificação com IA.</p>
+    </div>
+    <a routerLink="/empresas/nova" class="btn btn-primary">+ Nova empresa</a>
+  </header>
+
+  <label class="search">
+    <span class="sr-only">Buscar por nome, CNPJ ou cidade</span>
+    <input
+      type="search"
+      placeholder="Buscar por nome, CNPJ ou cidade"
+      [value]="search()"
+      (input)="search.set($any($event.target).value)"
+    />
+  </label>
+
+  @if (error()) {
+    <div class="alert" role="alert">
+      {{ error() }}
+      <button type="button" class="btn btn-outline small" (click)="load()">Tentar de novo</button>
+    </div>
+  }
+
+  <div class="table-box">
+    <table>
+      <thead>
+        <tr>
+          <th>Empresa</th>
+          <th>Setor (CNAE)</th>
+          <th>Porte</th>
+          <th>Cidade</th>
+          <th>Análise</th>
+          <th class="right">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr><td colspan="6" class="empty">Carregando…</td></tr>
+        } @else {
+          @for (c of visible(); track c.companyId) {
+            <tr>
+              <td>
+                <span class="name">{{ c.tradeName || c.legalName }}</span>
+                <div class="sub">{{ cnpj(c.taxId) }}</div>
+              </td>
+              <td class="dim">{{ c.industryCodeDescription }}</td>
+              <td class="dim">{{ c.companySize }}</td>
+              <td class="dim">{{ c.city }}{{ c.state ? '/' + c.state : '' }}</td>
+              <td>
+                <span class="badge" [class]="priority(c.companyId) ?? 'NONE'">{{ label(priority(c.companyId)) }}</span>
+              </td>
+              <td class="right">
+                <a class="btn btn-outline small" [routerLink]="['/empresas', c.companyId, 'editar']">Editar</a>
+                <a class="btn btn-primary small" [routerLink]="['/empresas', c.companyId, 'analise']">
+                  {{ priority(c.companyId) ? 'Ver análise' : 'Analisar' }}
+                </a>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="empty">Nenhuma empresa encontrada.</td></tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

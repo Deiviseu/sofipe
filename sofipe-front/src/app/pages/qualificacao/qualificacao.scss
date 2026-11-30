@@ -1,0 +1,23 @@
+@use '../../shared/list-page';
+
+.ask {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 900px;
+  select {
+    padding: 0 12px;
+  }
+}
+.recent {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  .table-box {
+    margin-top: 8px;
+  }
+}
+.small {
+  font-size: 13px;
+  margin: 0;
+}

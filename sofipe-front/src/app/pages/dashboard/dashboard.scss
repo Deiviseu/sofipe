@@ -31,7 +31,7 @@
     font-size: 32px;
   }
   .hl {
-    color: var(--accent);
+    color: var(--accent-ink);
   }
 }
 
@@ -106,7 +106,7 @@ td {
   font-weight: 500;
   text-decoration: none;
   &:hover {
-    color: var(--accent);
+    color: var(--accent-ink);
   }
 }
 .sub {

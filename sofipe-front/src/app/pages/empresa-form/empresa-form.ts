@@ -1,5 +1,5 @@
 import { HttpContext } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { CompanyService } from '../../core/services/company.service';
@@ -19,11 +19,16 @@ interface FieldDef {
   templateUrl: './empresa-form.html',
   styleUrl: './empresa-form.scss',
 })
-export class EmpresaFormPage {
+export class EmpresaFormPage implements OnInit {
   private fb = inject(NonNullableFormBuilder);
   private companies = inject(CompanyService);
   private cnpj = inject(CnpjService);
   private router = inject(Router);
+
+  /** Preenchido na rota /empresas/:id/editar; vazio no cadastro novo. */
+  readonly id = input<string>();
+  readonly isEdit = computed(() => !!this.id());
+  readonly loadingCompany = signal(false);
 
   readonly lookingUp = signal(false);
   readonly saving = signal(false);
@@ -70,6 +75,35 @@ export class EmpresaFormPage {
     { key: 'state', label: 'UF' },
   ];
 
+  ngOnInit(): void {
+    const id = this.id();
+    if (!id) return;
+    // No modo edição o interesse não é pedido (a análise é feita na tela da empresa).
+    this.interest.clearValidators();
+    this.interest.updateValueAndValidity();
+    this.loadingCompany.set(true);
+    // A API não tem GET por id: buscamos a lista e filtramos.
+    this.companies.list().subscribe({
+      next: (list) => {
+        const found = list.find((c) => String(c.companyId) === id);
+        if (found) {
+          this.form.patchValue({
+            ...found,
+            taxId: (found.taxId ?? '').replace(/\D/g, ''),
+            openingDate: (found.openingDate ?? '').slice(0, 10),
+          });
+        } else {
+          this.error.set('Empresa não encontrada.');
+        }
+        this.loadingCompany.set(false);
+      },
+      error: (err) => {
+        this.error.set(apiErrorMessage(err, 'Não foi possível carregar a empresa.'));
+        this.loadingCompany.set(false);
+      },
+    });
+  }
+
   onCnpjInput(value: string): void {
     this.form.controls.taxId.setValue(value.replace(/\D/g, '').slice(0, 14));
   }
@@ -104,6 +138,17 @@ export class EmpresaFormPage {
     }
     this.saving.set(true);
     this.error.set(null);
+    const editId = this.id();
+    if (editId) {
+      this.companies.update(Number(editId), this.form.getRawValue()).subscribe({
+        next: () => this.router.navigateByUrl('/empresas'),
+        error: (err) => {
+          this.error.set(apiErrorMessage(err, 'Não foi possível salvar as alterações.'));
+          this.saving.set(false);
+        },
+      });
+      return;
+    }
     this.companies.register(this.form.getRawValue()).subscribe({
       next: (company) => {
         const state = { interest: this.interest.value, autoRun: true };

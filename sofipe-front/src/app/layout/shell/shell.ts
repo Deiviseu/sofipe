@@ -2,10 +2,11 @@ import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { environment } from '../../../environments/environment';
+import { ThemeToggle } from '../theme-toggle/theme-toggle';
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ThemeToggle],
   template: `
     <div class="layout">
       <nav class="sidebar" aria-label="Menu principal">
@@ -18,10 +19,13 @@ import { environment } from '../../../environments/environment';
         </a>
         <div class="links">
           <a routerLink="/painel" routerLinkActive="active">Painel de leads</a>
-          <a routerLink="/empresas/nova" routerLinkActive="active">Nova empresa</a>
+          <a routerLink="/empresas" routerLinkActive="active">Empresas</a>
+          <a routerLink="/qualificacao" routerLinkActive="active">Qualificação IA</a>
+          <a routerLink="/usuarios" routerLinkActive="active">Usuários</a>
         </div>
         <div class="user">
-          <span>{{ auth.session()?.name }}</span>
+          <app-theme-toggle />
+          <span class="who">{{ auth.session()?.name }}</span>
           <span class="muted">{{ auth.session()?.profile }}</span>
           <button type="button" class="btn btn-outline" (click)="auth.logout()">Sair</button>
         </div>
@@ -48,12 +52,13 @@ import { environment } from '../../../environments/environment';
     .links a {
       display: flex; align-items: center; min-height: 44px; padding: 0 14px;
       border-radius: var(--radius); color: var(--text); text-decoration: none;
-      &:hover { color: var(--accent); }
-      &.active { background: var(--card); color: var(--accent); font-weight: 500; }
+      &:hover { color: var(--accent-ink); }
+      &.active { background: var(--card); color: var(--accent-ink); font-weight: 500; }
     }
     .user { margin-top: auto; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
     .user .btn { margin-top: 12px; }
-    .demo { margin: 0 0 24px; padding: 10px 14px; border-radius: var(--radius); background: rgba(0,99,138,.2); border: 1px solid var(--blue); font-size: 13px; }
+    .user .who { margin-top: 16px; }
+    .demo { margin: 0 0 24px; padding: 10px 14px; border-radius: var(--radius); background: var(--info-bg); border: 1px solid var(--blue); font-size: 13px; }
     .content { flex: 999 1 560px; min-width: 0; padding: 40px; }
     @media (max-width: 800px) {
       .sidebar { gap: 16px; }

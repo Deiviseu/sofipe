@@ -1,6 +1,6 @@
 import { HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { delay, of } from 'rxjs';
-import { Company, CompanyRequest, IaAnalysis, StoredAnalysis } from '../models/api.models';
+import { Company, CompanyRequest, IaAnalysis, StoredAnalysis, User } from '../models/api.models';
 
 /**
  * MODO DEMONSTRAÇÃO — responde no lugar da API com dados fictícios.
@@ -104,8 +104,39 @@ const ok = <T>(body: T, ms = 300) =>
 // JWT falso com expiração em 2100, só para o AuthService aceitar.
 const fakeToken = `demo.${btoa(JSON.stringify({ exp: 4102444800, profile: 'ADMIN' }))}.demo`;
 
+const users: User[] = [
+  { idUser: 1, name: 'Administrador Sofipe', email: 'admin@sofipe.com.br', profile: 'ADMIN' },
+  { idUser: 2, name: 'Comercial Exemplo', email: 'comercial@sofipe.com.br', profile: 'USER' },
+];
+
 export const demoInterceptor: HttpInterceptorFn = (req, next) => {
   const url = req.url;
+
+  if (url.endsWith('/api/users/list')) return ok([...users]);
+  if (url.endsWith('/api/users/register')) {
+    const body = req.body as User;
+    const u: User = { idUser: Math.max(0, ...users.map((x) => x.idUser ?? 0)) + 1, name: body.name, email: body.email, profile: body.profile };
+    users.push(u);
+    return ok(u, 400);
+  }
+  const userMatch = /\/api\/users\/(update|delete)\/(\d+)$/.exec(url);
+  if (userMatch) {
+    const id = Number(userMatch[2]);
+    const i = users.findIndex((x) => x.idUser === id);
+    if (userMatch[1] === 'delete') {
+      if (i >= 0) users.splice(i, 1);
+      return ok(null, 300);
+    }
+    if (i >= 0) users[i] = { ...users[i], ...(req.body as Partial<User>) };
+    return ok(users[i], 400);
+  }
+
+  const companyUpdate = /\/api\/company\/update\/(\d+)$/.exec(url);
+  if (companyUpdate) {
+    const i = companies.findIndex((x) => x.companyId === Number(companyUpdate[1]));
+    if (i >= 0) companies[i] = { ...companies[i], ...(req.body as CompanyRequest), updatedAt: new Date().toISOString() };
+    return ok(companies[i], 400);
+  }
 
   if (url.endsWith('/api/auth/login')) {
     const body = req.body as { email: string };

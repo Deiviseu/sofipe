@@ -1,0 +1,80 @@
+<div class="page">
+  <header class="head">
+    <div>
+      <h1>Qualificação com IA</h1>
+      <p class="muted">Escolha uma empresa cadastrada, descreva o que ela busca e o agente calcula a prioridade do lead.</p>
+    </div>
+    <a routerLink="/empresas/nova" class="btn btn-outline">Cadastrar empresa nova</a>
+  </header>
+
+  @if (error()) {
+    <div class="alert" role="alert">{{ error() }}</div>
+  }
+
+  <form class="panel ask" [formGroup]="form" (ngSubmit)="run()" novalidate>
+    <label class="field">
+      Empresa
+      <select formControlName="companyId" (change)="onCompanyChange($any($event.target).value)">
+        <option value="" disabled>{{ loading() ? 'Carregando…' : 'Selecione uma empresa' }}</option>
+        @for (c of sorted(); track c.companyId) {
+          <option [value]="c.companyId">{{ c.tradeName || c.legalName }} · {{ c.taxId }}</option>
+        }
+      </select>
+      @if (form.controls.companyId.touched && form.controls.companyId.invalid) {
+        <span class="hint-error">Escolha a empresa.</span>
+      }
+    </label>
+    <label class="field">
+      Interesse do cliente (vai para o agente de IA)
+      <textarea
+        rows="3"
+        formControlName="interest"
+        placeholder="Ex.: renovação do seguro da frota, vence mês que vem."
+      ></textarea>
+      @if (form.controls.interest.touched && form.controls.interest.invalid) {
+        <span class="hint-error">Descreva o interesse para a IA conseguir qualificar.</span>
+      }
+    </label>
+    <div class="actions">
+      <button type="submit" class="btn btn-primary">Qualificar com IA</button>
+    </div>
+  </form>
+
+  <section class="recent">
+    <h2>Análises recentes</h2>
+    <p class="muted small">Ficam salvas neste navegador até a API guardar o histórico.</p>
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr>
+            <th>Empresa</th>
+            <th>Prioridade</th>
+            <th>Score</th>
+            <th>Próximo passo</th>
+            <th>Data</th>
+            <th class="right"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of recent(); track r.analysis.companyId) {
+            <tr>
+              <td>
+                <span class="name">{{ r.company.tradeName || r.company.legalName }}</span>
+                <div class="sub">{{ r.analysis.interest }}</div>
+              </td>
+              <td><span class="badge" [class]="r.analysis.priorityScore">{{ label(r.analysis.priorityScore) }}</span></td>
+              <td>{{ r.analysis.numericScore }}</td>
+              <td class="dim">{{ r.analysis.nextStep }}</td>
+              <td class="dim">{{ r.analysis.analyzedAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td class="right">
+                <a class="btn btn-outline small" [routerLink]="['/empresas', r.company.companyId, 'analise']">Ver</a>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="empty">Nenhuma análise feita ainda.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
